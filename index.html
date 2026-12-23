@@ -1,1 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متابعة كشف اللبن</title>
 
+<style>
+*{box-sizing:border-box}
+body{
+font-family:Arial,sans-serif;
+background:#f1f5f3;
+margin:0;padding:15px;
+}
+header{
+background:#176b45;color:white;
+padding:20px;border-radius:12px;
+text-align:center;
+}
+.container{
+background:white;padding:12px;
+border-radius:12px;margin-top:15px;
+}
+button{
+background:#168653;color:white;
+border:0;padding:12px;
+border-radius:7px;margin:4px;
+font-size:15px;
+}
+.table-wrap{overflow-x:auto}
+table{
+border-collapse:collapse;
+width:100%;min-width:750px;
+margin-top:15px;
+}
+th,td{
+border:1px solid #ccc;
+padding:8px;text-align:center;
+}
+th{background:#176b45;color:white}
+input{
+width:100%;min-width:90px;
+padding:10px;border:1px solid #ccc;
+border-radius:5px;
+}
+.delete{background:#c0392b}
+.footer{text-align:center;color:#777;margin:20px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🥛 متابعة كشف اللبن</h2>
+<p>نظام متابعة الموردين وجودة اللبن</p>
+</header>
+
+<div class="container">
+
+<button onclick="addRow()">+ إضافة مورد</button>
+<button onclick="exportCSV()">تصدير Excel</button>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>اسم المورد</th>
+<th>نسبة البروتين %</th>
+<th>نسبة المياه %</th>
+<th>الأيام</th>
+<th>الملاحظات</th>
+<th>حذف</th>
+</tr>
+</thead>
+<tbody id="data"></tbody>
+</table>
+</div>
+
+</div>
+
+<div class="footer">
+برنامج متابعة كشف اللبن
+</div>
+
+<script>
+
+const tbody=document.getElementById("data");
+
+function addRow(values=["","","","",""]){
+
+let row=document.createElement("tr");
+
+values.forEach(value=>{
+let td=document.createElement("td");
+let input=document.createElement("input");
+
+input.value=value;
+input.oninput=saveData;
+
+td.appendChild(input);
+row.appendChild(td);
+});
+
+let td=document.createElement("td");
+let btn=document.createElement("button");
+
+btn.textContent="حذف";
+btn.className="delete";
+
+btn.onclick=()=>{
+row.remove();
+saveData();
+};
+
+td.appendChild(btn);
+row.appendChild(td);
+
+tbody.appendChild(row);
+saveData();
+
+}
+
+function saveData(){
+
+let rows=[];
+
+tbody.querySelectorAll("tr").forEach(row=>{
+rows.push(
+[...row.querySelectorAll("input")]
+.map(input=>input.value)
+);
+});
+
+localStorage.setItem("milkData",JSON.stringify(rows));
+
+}
+
+function loadData(){
+
+let rows=JSON.parse(
+localStorage.getItem("milkData")||"[]"
+);
+
+if(rows.length){
+rows.forEach(addRow);
+}else{
+addRow();
+}
+
+}
+
+function exportCSV(){
+
+let rows=[
+["اسم المورد","البروتين","المياه","الأيام","الملاحظات"]
+];
+
+tbody.querySelectorAll("tr").forEach(row=>{
+rows.push(
+[...row.querySelectorAll("input")]
+.map(input=>input.value)
+);
+});
+
+let csv="\uFEFF"+rows.map(r=>r.join(",")).join("\n");
+
+let blob=new Blob([csv],{
+type:"text/csv;charset=utf-8;"
+});
+
+let link=document.createElement("a");
+link.href=URL.createObjectURL(blob);
+link.download="milk-report.csv";
+link.click();
+
+URL.revokeObjectURL(link.href);
+
+}
+
+loadData();
+
+</script>
+
+</body>
+</html>
